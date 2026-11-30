@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import engineImg from "@/assets/engine.jpg";
 import { Button } from "@/components/ui/button";
 import { canPlacePiece, PUZZLE_PIECES, puzzlePath } from "@/lib/game-rules";
@@ -56,6 +57,6 @@ export function EnginePuzzleGame({ onComplete }: { onComplete: () => void }) {
         onPointerUp={e => { const slot = targetAt(e.clientX, e.clientY); if (slot !== null) place(id, slot); setDrag(null); setHover(null); }}
         onPointerCancel={() => { setDrag(null); setHover(null); }}><Piece id={id} prefix={`${prefix}-tray`} /></Button>)}
     </div>
-    {drag && <div className="pointer-events-none fixed z-[70] size-24 -translate-x-1/2 -translate-y-1/2 drop-shadow-lg" style={{ left: drag.x, top: drag.y }}><Piece id={drag.id} prefix={`${prefix}-drag`} /></div>}
+    {drag && createPortal(<div className="pointer-events-none fixed z-[70] size-24 -translate-x-1/2 -translate-y-1/2 drop-shadow-lg" style={{ left: drag.x, top: drag.y }}><Piece id={drag.id} prefix={`${prefix}-drag`} /></div>, document.body)}
   </div>;
 }
