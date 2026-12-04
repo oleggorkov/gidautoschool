@@ -41,21 +41,23 @@ export function EnginePuzzleGame({ onComplete }: { onComplete: () => void }) {
   }
   if (phase === "intro") return <GameIntro title="Двигатель по кусочкам" text="12 фрагментов. Один двигатель. Собери цельную картину и забери свой бонус." cta="Начать сборку" onStart={() => setPhase("play")} visual={<img src={engineImg} alt="Двигатель" className="w-full max-w-md rounded-lg" />} />;
   if (phase === "done") return <GameOutro title="Двигатель собран!" text="Все детали на своих местах. Твой следующий маршрут — к водительским правам вместе с Автогид." onClaim={onComplete}><img src={engineImg} alt="Собранная мозаика двигателя" className="w-full max-w-md rounded-lg" /></GameOutro>;
-  return <div className="no-select flex flex-col gap-4">
+  return <div className="no-select flex flex-col gap-3">
     <ProgressBar value={placed.length / PUZZLE_PIECES * 100} label={`Собрано ${placed.length} из ${PUZZLE_PIECES}`} />
-    <div className="puzzle-board relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-border bg-muted">
+    <div className="flex flex-col items-center gap-3 md:flex-row md:items-start">
+    <div className="puzzle-board relative aspect-[4/3] w-full max-w-[calc((96vh-9rem)*4/3)] shrink-0 md:w-[calc((96vh-9rem)*4/3)] md:max-w-[72%] overflow-hidden rounded-lg border border-border bg-muted">
       <img src={engineImg} alt="" className="absolute inset-0 h-full w-full opacity-[0.12]" />
       {placed.map(id => <div key={id} className="pointer-events-none absolute inset-0"><Piece id={id} prefix={`${prefix}-board`} whole /></div>)}
       <div className="absolute inset-0 grid grid-cols-4 grid-rows-3">
         {Array.from({ length: PUZZLE_PIECES }, (_, id) => <Button key={id} variant="ghost" data-slot={id} aria-label={`Место фрагмента ${id + 1}`} disabled={placed.includes(id)} onClick={() => selected !== null && place(selected, id)} className={`h-full w-full rounded-none border border-puzzle-seam/30 p-0 hover:bg-accent/10 ${hover === id ? "bg-accent/15" : ""}`} />)}
       </div>
     </div>
-    <div className="grid grid-cols-6 gap-1 sm:gap-2">
+    <div className="grid w-full grid-cols-6 gap-1 sm:gap-2 md:grid-cols-3 md:content-start">
       {ORDER.map(id => <Button key={id} variant="ghost" aria-label={`Фрагмент ${id + 1}`} aria-pressed={selected === id} disabled={placed.includes(id)} draggable={false} className={`puzzle-piece aspect-square h-auto w-full cursor-grab p-0 [&_svg]:size-12 active:cursor-grabbing ${selected === id ? "ring-2 ring-primary" : ""} ${placed.includes(id) ? "opacity-15" : ""} ${wrong === id ? "animate-shake" : ""}`} onClick={() => setSelected(id)}
         onPointerDown={e => { if (e.button > 0) return; e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); setSelected(id); }}
         onPointerMove={e => { if (!e.currentTarget.hasPointerCapture(e.pointerId)) return; setDrag({ id, x: e.clientX, y: e.clientY }); setHover(targetAt(e.clientX, e.clientY)); }}
         onPointerUp={e => { const slot = targetAt(e.clientX, e.clientY); if (slot !== null) place(id, slot); setDrag(null); setHover(null); }}
         onPointerCancel={() => { setDrag(null); setHover(null); }}><Piece id={id} prefix={`${prefix}-tray`} /></Button>)}
+    </div>
     </div>
     {drag && createPortal(<div className="pointer-events-none fixed z-[70] size-24 -translate-x-1/2 -translate-y-1/2 drop-shadow-lg" style={{ left: drag.x, top: drag.y }}><Piece id={drag.id} prefix={`${prefix}-drag`} /></div>, document.body)}
   </div>;

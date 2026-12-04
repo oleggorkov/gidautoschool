@@ -48,7 +48,7 @@ export function GameSelectionSection({ reward, onReward }: { reward: Reward | nu
         </article>)}
       </div>
     </div>
-    {(game || showReward) && <GameModal title={showReward ? "Твоя награда" : game?.title ?? "Игра"} onClose={close}>
+    {(game || showReward) && <GameModal wide={!showReward && active === "engine"} title={showReward ? "Твоя награда" : game?.title ?? "Игра"} onClose={close}>
       {showReward && reward ? <DiscountReward reward={reward} repeat={showReward.repeat} /> : active === "carwash" ? <CarWashGame onComplete={s => finish("carwash", s)} /> : active === "engine" ? <EnginePuzzleGame onComplete={() => finish("engine")} /> : active === "reaction" ? <ReactionGame onComplete={ms => finish("reaction", ms)} /> : null}
     </GameModal>}
   </section>;

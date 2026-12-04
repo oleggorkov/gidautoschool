@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 
-export function GameModal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function GameModal({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -25,7 +25,7 @@ export function GameModal({ title, onClose, children }: { title: string; onClose
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="animate-pop relative flex w-full flex-col overflow-y-auto bg-stage-gradient text-stage-foreground outline-none sm:max-h-[92vh] sm:max-w-3xl sm:rounded-lg sm:shadow-card"
+        className={`animate-pop relative flex w-full flex-col overflow-y-auto bg-stage-gradient text-stage-foreground outline-none sm:max-h-[96vh] sm:rounded-lg ${wide ? "sm:max-w-6xl" : "sm:max-w-3xl"} sm:shadow-card`}
       >
         <div className="flex items-center justify-between gap-4 border-b border-stage-foreground/10 px-5 py-3">
           <span className="font-display text-sm tracking-wide text-stage-foreground/80">{title}</span>
@@ -33,7 +33,7 @@ export function GameModal({ title, onClose, children }: { title: string; onClose
             <X className="size-5" />
           </Button>
         </div>
-        <div className="flex-1 p-5 sm:p-8">{children}</div>
+        <div className={wide ? "flex-1 p-3 sm:p-5" : "flex-1 p-5 sm:p-8"}>{children}</div>
       </div>
     </div>
   );
