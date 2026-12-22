@@ -13,3 +13,4 @@
 - Render the engine mosaic with shared SVG jigsaw paths and pointer-captured dragging; this keeps neighboring edges aligned across touch and mouse input.
 - Paint car dirt on a silhouette-masked canvas with material tokens; this allows realistic dirt to be erased without affecting the surroundings.
 - Use CSS motion and wheel-image overlays for the reaction cars, with user-triggered audio; this keeps animation browser-safe and sound under visitor control.
+- Keep game sound synthesis and playback in shared browser-only audio helpers with per-game mute and unmount cleanup; this synchronizes effects with input without autoplay or lingering sound.

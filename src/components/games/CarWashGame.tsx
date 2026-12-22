@@ -4,6 +4,8 @@ import carImg from "@/assets/car-autogid.png";
 import { WASH_DURATION_SECONDS, WASH_BRUSH_RADIUS, WASH_BRUSH_STRENGTH } from "@/lib/game-rules";
 import { paintRoadDirt } from "@/lib/car-wash-dirt";
 import { GameIntro, GameOutro, ProgressBar } from "./GameModal";
+import { useGameAudio } from "@/hooks/use-game-audio";
+import { GameSoundToggle } from "./GameSoundToggle";
 
 const DURATION = WASH_DURATION_SECONDS;
 
@@ -18,6 +20,8 @@ export function CarWashGame({ onComplete }: { onComplete: (score: number) => voi
   const imgRef = useRef<HTMLImageElement>(null);
   const [sponge, setSponge] = useState<{ x: number; y: number } | null>(null);
   const [ready, setReady] = useState(false);
+  const sound = useGameAudio();
+  const playSound = sound.play;
 
   const paintDirt = useCallback(async () => {
     const c = canvasRef.current;
@@ -52,13 +56,13 @@ export function CarWashGame({ onComplete }: { onComplete: (score: number) => voi
       setClean(pct);
     }, 100);
     const countdown = window.setInterval(() => setLeft((value) => Math.max(0, value - 1)), 1000);
-    const finish = window.setTimeout(() => setPhase("done"), DURATION * 1000);
+    const finish = window.setTimeout(() => { playSound("success"); setPhase("done"); }, DURATION * 1000);
     return () => {
       window.clearInterval(progressTimer);
       window.clearInterval(countdown);
       window.clearTimeout(finish);
     };
-  }, [phase, ready]);
+  }, [phase, ready, playSound]);
 
   function countDirt(c: HTMLCanvasElement) {
     const ctx = c.getContext("2d");
@@ -80,6 +84,7 @@ export function CarWashGame({ onComplete }: { onComplete: (score: number) => voi
     const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
     const ctx = c.getContext("2d");
     if (!ctx) return;
+    if (ctx.getImageData(Math.min(c.width - 1, Math.max(0, Math.floor(x))), Math.min(c.height - 1, Math.max(0, Math.floor(y))), 1, 1).data[3]) sound.play("wash");
     ctx.globalCompositeOperation = "destination-out";
     const rad = WASH_BRUSH_RADIUS * k;
     const from = last.current ?? { x, y };
@@ -104,6 +109,7 @@ export function CarWashGame({ onComplete }: { onComplete: (score: number) => voi
         text="У тебя есть 20 секунд на дорожную пыль и въевшуюся грязь. Эта красотка заслуживает заботы."
         cta="Поехали!"
         onStart={() => {
+          sound.unlock();
           setClean(0);
           cleanRef.current = 0;
           totalRef.current = 0;
@@ -152,6 +158,7 @@ export function CarWashGame({ onComplete }: { onComplete: (score: number) => voi
             if (e.pointerType === "mouse" || e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
           }}
           onPointerUp={() => (last.current = null)}
+          onPointerCancel={() => { last.current = null; setSponge(null); }}
           onPointerLeave={() => {
             last.current = null;
             setSponge(null);
@@ -174,6 +181,7 @@ export function CarWashGame({ onComplete }: { onComplete: (score: number) => voi
         ))}
       </div>
       <p className="text-center text-sm text-stage-foreground/60">Не обязательно до идеала — скидка гарантирована.</p>
+      <GameSoundToggle muted={sound.muted} onToggle={sound.toggle} />
     </div>
   );
 }

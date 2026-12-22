@@ -1,4 +1,7 @@
 # Tasks
+- [x] Check all three games through completion, including effects and sound.
+- [x] Add washing, puzzle and engine-start sounds with visitor-controlled audio.
+- [x] Verify tire squeal and motor audio together at successful car starts.
 - [x] Update branding, white/red theme; remove tariffs and application sections.
 - [x] Make car dirt realistic and washing harder; verify cleaning.
 - [x] Replace engine assembly with a 12-piece draggable jigsaw; verify completion.
